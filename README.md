@@ -1,4 +1,4 @@
-# ludimatics 博客网须知
+# ludimatics
 
 ## 你该怎么提交文章
 
@@ -74,7 +74,7 @@ export const meta = {
 |变量名|类型|做什么|
 |---|---|---|
 |title|string|文章标题|
-|data|string|文章撰写日期|
+|date|string|文章撰写日期|
 |author|list of string|作者是哪些人|
 |status|string|文章的状态|
 |lists|list of dictionary|文章属于哪些列表|
@@ -127,7 +127,35 @@ list of dictionary的dictionary 我们则做出如下解释。
 当然，大多数人写博客会采用更加简单的markdown文件格式，这里我们也提供对于.mdx的支持。其中关于声明部分和组件引用部分和.astro完全相同。其余的则是彻底的markdown语法。
 
 ```mdx
-*1
+import Math from '../src/components/Math.astro';
+import Note from '../src/components/Note.astro';
+
+export const meta = {
+  title: '随机变量上的施术之手',
+  date: '2026-11-27',
+  updated: '2026-11-27',
+  author: ['sludamiitc'],
+  status: 'published',
+  lists: [{ list: 'math-learning', id: '11-27', list_index: 0 }],
+};
+
+同样一篇文章，用 `.mdx` 写就只剩正文的差别：段落就是段落，空行才是分段，标题写 `##`。
+
+## 生成函数
+
+书上给的定义是
+
+$$
+G_X(s) = \mathbb{E}[s^X] = \int_{-\infty}^{\infty} s^x f_X(x)\,dx
+$$
+
+行内公式也对：对独立的 $X$ 和 $Y$，有 $G_{X+Y}(s) = G_X(s)\,G_Y(s)$。
+
+组件和 `.astro` 里的写法一模一样，因为用的是同一份组件：
+
+<Math tex={String.raw`\sum_{x=0}^{\infty} s^x \mathbb{P}(X = x)`} display />
+
+<Note n="1">这条注记会出现在右侧留白里（宽屏时）。</Note>
 ```
 
 ### 你该怎么使用VSCode编辑文章
@@ -138,12 +166,17 @@ list of dictionary的dictionary 我们则做出如下解释。
 
 我们要求的开发环境有且仅有
 
-1. 安装VSCode当中的Astro官方插件
-2. 安装版本高于22.23.4的Node以及pnpm 12
+- 安装VSCode当中的Astro官方插件
+- 安装版本高于22.23.4的Node以及pnpm 12
 
 我们留在.vscode/当中的各种配置将会直接辅助你对于文章的编辑，这里我们列写一些基本功能。
 
-*2
+- **编码**：一律 UTF-8 无 BOM、LF 换行、自动去掉行尾空格、文件末尾留一个空行
+- **缩进**：固定 2 空格
+- **Emmet**：`.astro` 里敲 `div.blk` 按 Tab，直接展开成 `<div class="blk"></div>`
+- **任务**：`Ctrl+Shift+B` 起本地预览（`pnpm dev`）；`Ctrl+Shift+P` → Run Task 里另有 gen / check / edit / stage / registry 几条
+- **公式片段**：敲 `<Math` 自动补成 ``<Math tex={String.raw`…`} />``，光标停在两个反引号之间，省掉 `String.raw` 和转义的踩坑
+- **推荐扩展**：打开仓库时右下角会提示安装 Astro 官方插件；不装的话 `.astro` 连语法高亮都没有
 
 同时我们强烈建议你将VSCode的Copilot代码补全功能打开，因为它除了补全代码还能
 
@@ -155,8 +188,9 @@ list of dictionary的dictionary 我们则做出如下解释。
 
 我们接受的PR形式只有这几个
 
-1. 新增articles/\*.mdx 或者articles/\*.astro
-2. 修改你新增过的articles/\*.mdx 或者articles/\*astro
-3. 修改你修改过的articles/\*.mdx 或者articles/\*astro
-4. 新增public/figs/list_name/*
-5. 按照我们所提的要求修改index.json
+- 新增articles/\*.mdx 或者articles/\*.astro
+- 修改你新增过的articles/\*.mdx 或者articles/\*astro
+- 修改你修改过的articles/\*.mdx 或者articles/\*astro
+- 新增public/figs/list_name/*
+- 按照我们所提的要求修改index.json
+- 在src/中提交对于网站源码的功能的新增或者是优化
