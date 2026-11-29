@@ -16,6 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ARTICLE_EXTS } from './registry.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ARTICLES = path.join(ROOT, 'articles');
@@ -26,57 +27,61 @@ const cmd = args[0];
 
 const setStatus = (source, status) => source.replace(/status:\s*'(published|draft)'/, `status: '${status}'`);
 
-function listAstro(dir) {
+/** 扫一个目录，返回 [{ slug, file }]；后缀 .astro / .mdx 一视同仁 */
+function scan(dir) {
   if (!fs.existsSync(dir)) return [];
-  return fs
-    .readdirSync(dir)
-    .filter((f) => f.endsWith('.astro') && !f.startsWith('_'))
-    .map((f) => f.replace(/\.astro$/, ''));
+  const out = [];
+  for (const file of fs.readdirSync(dir)) {
+    if (file.startsWith('_')) continue;
+    const ext = ARTICLE_EXTS.find((e) => file.endsWith(e));
+    if (ext) out.push({ slug: file.slice(0, -ext.length), file });
+  }
+  return out.sort((a, b) => (a.slug < b.slug ? -1 : 1));
 }
 
 function status() {
-  const pub = listAstro(ARTICLES);
-  const dra = listAstro(DRAFTS);
-  console.log(`公开：${pub.length} 篇  ${pub.join(', ')}`);
-  console.log(`私有：${dra.length} 篇  ${dra.join(', ')}`);
+  const pub = scan(ARTICLES);
+  const dra = scan(DRAFTS);
+  const fmt = (xs) => xs.map((x) => x.file).join(', ');
+  console.log(`公开：${pub.length} 篇  ${fmt(pub)}`);
+  console.log(`私有：${dra.length} 篇  ${fmt(dra)}`);
 }
 
 function publish(slug) {
-  const src = path.join(DRAFTS, `${slug}.astro`);
-  const dst = path.join(ARTICLES, `${slug}.astro`);
-
-  if (!fs.existsSync(src)) {
-    if (fs.existsSync(dst)) {
-      console.log(`已经在公开区：articles/${slug}.astro`);
+  const hit = scan(DRAFTS).find((x) => x.slug === slug);
+  if (!hit) {
+    const already = scan(ARTICLES).find((x) => x.slug === slug);
+    if (already) {
+      console.log(`已经在公开区：articles/${already.file}`);
       return;
     }
-    console.error(`找不到 drafts/${slug}.astro`);
+    console.error(`找不到 drafts/${slug}.astro 或 drafts/${slug}.mdx`);
     process.exit(1);
   }
 
+  const dst = path.join(ARTICLES, hit.file);
   fs.mkdirSync(ARTICLES, { recursive: true });
-  fs.writeFileSync(dst, setStatus(fs.readFileSync(src, 'utf8'), 'published'), 'utf8');
-  fs.unlinkSync(src);
+  fs.writeFileSync(dst, setStatus(fs.readFileSync(path.join(DRAFTS, hit.file), 'utf8'), 'published'), 'utf8');
+  fs.unlinkSync(path.join(DRAFTS, hit.file));
 
-  console.log(`已发布：drafts/${slug}.astro → articles/${slug}.astro`);
+  console.log(`已发布：drafts/${hit.file} → articles/${hit.file}`);
   console.log('归属：由文章 meta.lists 决定；没写就只出现在 LIST');
   console.log('下一步：pnpm gen 校验 + 构建');
 }
 
 function unpublish(slug) {
-  const src = path.join(ARTICLES, `${slug}.astro`);
-  const dst = path.join(DRAFTS, `${slug}.astro`);
-
-  if (!fs.existsSync(src)) {
-    console.error(`公开区没有 articles/${slug}.astro`);
+  const hit = scan(ARTICLES).find((x) => x.slug === slug);
+  if (!hit) {
+    console.error(`公开区没有 articles/${slug}.astro 或 articles/${slug}.mdx`);
     process.exit(1);
   }
 
+  const dst = path.join(DRAFTS, hit.file);
   fs.mkdirSync(DRAFTS, { recursive: true });
-  fs.writeFileSync(dst, setStatus(fs.readFileSync(src, 'utf8'), 'draft'), 'utf8');
-  fs.unlinkSync(src);
+  fs.writeFileSync(dst, setStatus(fs.readFileSync(path.join(ARTICLES, hit.file), 'utf8'), 'draft'), 'utf8');
+  fs.unlinkSync(path.join(ARTICLES, hit.file));
 
-  console.log(`已撤回：articles/${slug}.astro → drafts/${slug}.astro`);
+  console.log(`已撤回：articles/${hit.file} → drafts/${hit.file}`);
   console.log('下一步：pnpm gen 校验 + 构建');
 }
 

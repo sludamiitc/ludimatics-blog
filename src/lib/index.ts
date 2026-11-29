@@ -6,6 +6,15 @@ const INDEX_PATH = path.join(ROOT, 'index.json');
 const ARTICLES_DIR = path.join(ROOT, 'articles');
 const DRAFTS_DIR = path.join(ROOT, 'drafts');
 
+/**
+ * 文章的两种写法：
+ *   .astro —— 直接写 HTML 结构
+ *   .mdx   —— 写 markdown 段落，由 @astrojs/mdx 编译
+ * 两者的 meta 是同一张字段表（都是 `export const meta = {…}` 的 ESM 导出）。
+ * 改这里要同步改 tools/registry.mjs 里的同名常量。
+ */
+const ARTICLE_EXTS = ['.astro', '.mdx'];
+
 export type BoardId = 'list' | 'exploration';
 
 /** 渲染期才存在的条目：由 resolveIndex 从文章声明里拼出来 */
@@ -65,6 +74,8 @@ export interface ArticleMeta {
   dir: 'articles' | 'drafts';
   title: string;
   date: string;
+  /** 署名，可以有多个；没声明就是空数组（站点本身没有"默认作者"这回事） */
+  author: string[];
   updated?: string;
   /** 纯标签：是否上线只看文件在哪个目录，不看这个字段 */
   status?: string;
@@ -113,6 +124,7 @@ export function parseArticleMeta(
     dir,
     title: raw.title,
     date: raw.date,
+    author: Array.isArray(raw.author) ? raw.author.filter((x) => typeof x === 'string' && x.trim() !== '') : [],
     updated: raw.updated,
     status: raw.status,
     lists: Array.isArray(raw.lists) ? raw.lists : [],
@@ -127,8 +139,9 @@ function scanDir(dir: 'articles' | 'drafts', into: Map<string, ArticleMeta>) {
   const abs = dir === 'articles' ? ARTICLES_DIR : DRAFTS_DIR;
   if (!fs.existsSync(abs)) return;
   for (const file of fs.readdirSync(abs)) {
-    if (!file.endsWith('.astro') || file.startsWith('_')) continue;
-    const slug = file.replace(/\.astro$/, '');
+    const ext = ARTICLE_EXTS.find((e) => file.endsWith(e));
+    if (!ext || file.startsWith('_')) continue;
+    const slug = file.slice(0, -ext.length);
     const meta = parseArticleMeta(slug, fs.readFileSync(path.join(abs, file), 'utf8'), dir);
     if (meta) into.set(slug, meta);
   }
@@ -211,6 +224,8 @@ export function resolveIndex(index: SiteIndex, articles: Map<string, ArticleMeta
 
   // 2) 声明式板块：清空容器，按 list id 建索引
   const byListId = new Map<string, BoardList>();
+  // 兜底列表挂在这里：第一个 source=declared 的板块（列表只能住在声明式板块里）
+  const defaultBoard = boardIds.map((b) => out.boards[b]).find((b) => b.source === 'declared') ?? null;
   for (const boardId of boardIds) {
     if (out.boards[boardId].source === 'date') continue;
     for (const list of boardLists(out, boardId)) {
@@ -219,11 +234,20 @@ export function resolveIndex(index: SiteIndex, articles: Map<string, ArticleMeta
     }
   }
 
-  // 3) 摊平每篇的声明
+  // 3) 摊平每篇的声明。index.json 里没登记的列表，当场补一个"最默认"的：
+  //    title = id、max_preview_count = 0（= 展示全部条目）。
+  //    这样投稿的人只写自己的 .astro 就够了，不必来改 index.json。
   for (const a of live) {
     for (const p of a.lists ?? []) {
-      const list = byListId.get(p.list);
-      if (!list) continue; // 拼错由 tools/build.mjs 报错，这里不兜底
+      let list = byListId.get(p.list);
+      if (!list) {
+        list = { id: p.list, title: p.list, max_preview_count: 0, items: [] };
+        byListId.set(p.list, list);
+        if (defaultBoard) {
+          defaultBoard.lists ??= [];
+          defaultBoard.lists.push(list);
+        }
+      }
       list.items.push({ id: p.id, article: a.slug, note: p.note, list_index: p.list_index });
     }
   }

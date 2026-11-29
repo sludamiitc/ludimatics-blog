@@ -106,9 +106,11 @@ blog/
 
 ```powershell
 pnpm ls                       # 看哪些在公开区、哪些在私有区
-pnpm pub <slug>               # drafts/<slug>.astro → articles/，不碰 index.json
+pnpm pub <slug>               # drafts/<slug>.astro|.mdx → articles/，不碰 index.json
 pnpm unpub <slug>             # 反向：移回 drafts/
 ```
+
+> 文章的两种后缀（`.astro` / `.mdx`）在发布、撤回、注册表里一视同仁；移动时保留原后缀。
 
 **归属写在文章自己身上**，发布器不再改索引：
 
@@ -135,11 +137,13 @@ export const meta = {
 `pnpm stage` 只做一件事：读出 `.gitignore` 里所有 `!` 开头的路径，执行 `git add -- <这些路径>`。**清单只有一份**，就在 `.gitignore` 里，不会漂移。
 
 ```powershell
-pnpm stage --dry    # 只打印清单和被排除的顶层条目
-pnpm stage          # 真正暂存
+node tools/stage.mjs --dry    # 只打印清单和被排除的顶层条目
+pnpm stage                    # 真正暂存
 ```
 
-要放行新东西（比如以后加 `assets/`），只在 `.gitignore` 里加一行 `!assets/`。
+> `pnpm stage --dry` 不行：`--dry` 会被 pnpm 自己吃掉（它只认 `--dry-run`），要传参得写 `pnpm stage -- --dry`。
+
+要放行新东西（比如以后加 `assets/`），只在 `.gitignore` 里加一行 `!assets/`。当前放行的编辑器配置是 `!.vscode/`，`.gitattributes` 单独一行。
 
 ## 7. 日常发布流程
 
@@ -159,7 +163,7 @@ git push         # Cloudflare 自动构建上线
 
 | 现象 | 原因 |
 |---|---|
-| 构建失败，报「声明进了不存在的列表」 | 文章 `meta.lists[].list` 拼错，或那个列表还没在 `index.json` 里建 |
+| 多出一个标题很怪的列表 | 文章 `meta.lists[].list` 拼错。未登记的列表会被自动建成 `title = id`、展示全部条目；拼错了就把正确名字写进文章，或干脆在 `index.json` 里登记它 |
 | 域名 522 | DNS 里手加了 CNAME 指向 pages.dev，删掉，走 Custom domains |
 | 证书一直 pending | 域上有 CAA 记录，需允许 `letsencrypt.org`、`pki.goog`、`ssl.com` |
 | 打开是空白或 404 | 构建输出目录填错，必须是 `dist` |

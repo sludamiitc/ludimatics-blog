@@ -12,6 +12,7 @@
 
 # 仓库自身的配置
 !.gitignore
+!.gitattributes
 
 # 公开内容
 !articles/
@@ -24,10 +25,14 @@
 !astro.config.mjs
 !package.json
 !pnpm-lock.yaml
+!pnpm-workspace.yaml
 !tsconfig.json
 
 # 生成物：dev 与构建都会重写，且 dev 版含 drafts/ 路径 —— 绝不进仓库
 /src/lib/articles.registry.ts
+
+# 编辑器环境：跟仓库走，别人 clone 下来就是同一套 settings / tasks / 补全
+!.vscode/
 
 # 文档
 !README.md
@@ -40,6 +45,5 @@
 #   node_modules/  依赖
 #   dist/          构建产物
 #   .astro/        Astro 缓存
-#   .vscode/       编辑器配置
 #   AGENTS.md      工具说明
 # ------------------------------------------------------------

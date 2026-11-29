@@ -1,0 +1,10 @@
+# pnpm v12 起，overrides 不再从 package.json 的 "pnpm" 字段读取，只认这个文件。
+#
+# 为什么必须钉死 katex：
+# 全站只引入一份 katex CSS（Base.astro 里 import 'katex/dist/katex.min.css'），
+# 但公式有两条渲染路径 —— Math.astro 里直接调 katex.renderToString，
+# markdown 里走 remark-math → rehype-katex。若两者版本不同，生成的 class 名也不同
+# （0.19 用 .katex-base/.katex-strut，0.16 用 .base/.strut），
+# 于是总有一边的公式匹配不到 CSS，行高和分式会散架。
+overrides:
+  katex: 0.19.1

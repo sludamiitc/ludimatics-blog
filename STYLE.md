@@ -128,10 +128,10 @@ html { font-size: 16px; }                          /* 手机 */
 ```powershell
 # 新建草稿（进 drafts/，不进仓库、不上线）
 #   方式一：pnpm edit → 底部「新建文章」
-#   方式二：直接在 drafts/ 里写一个 .astro
+#   方式二：直接在 drafts/ 里写一个 .astro（或用 .mdx 写 markdown 体）
 
 pnpm ls                  # 看哪些在公开区、哪些在私有区
-pnpm pub <slug>          # drafts/x.astro → articles/y，写进索引
+pnpm pub <slug>          # drafts/x.astro|.mdx → articles/，原后缀不变
 pnpm gen                 # 校验（BOM、索引、文章引用）+ 构建
 pnpm stage               # 只暂存白名单里的路径
 git commit -m "post: …"

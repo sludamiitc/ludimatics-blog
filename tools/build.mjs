@@ -5,19 +5,20 @@
  *   pnpm gen --check    只校验，不构建
  *
  * 两份数据，各自只有最小字段：
- *   文章 meta：title / date / updated / status / lists
+ *   文章 meta：title / date / author / updated / status / lists
  *   列表       ：id / title
  * 条目（哪篇在哪个列表）来自 meta.lists；source=date 的板块由 meta.date 编年。
  * 是否上线只看文件在 articles/ 还是 drafts/，不看 status —— status 只是标签。
  *
- * 校验项：字段白名单 / source 合法 / 列表 id 全站唯一 / 声明指向存在的列表 / 列表内条目 id 不重复
- * 报告项：没有声明任何列表的文章（只会出现在编年板块）
+ * 校验项：字段白名单 / source 合法 / 列表 id 全站唯一 / 列表内条目 id 不重复
+ * 报告项：没有声明任何列表的文章（只会出现在编年板块）；
+ *         声明了 index.json 里没登记的列表（渲染时按默认值新建，不算错）
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { writeRegistry } from './registry.mjs';
+import { writeRegistry, ARTICLE_EXTS } from './registry.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const INDEX_PATH = path.join(ROOT, 'index.json');
@@ -25,7 +26,7 @@ const ARTICLES_DIR = path.join(ROOT, 'articles');
 const BOARD_IDS = ['list', 'exploration'];
 
 /** 文章 meta 允许的字段；出现别的就报错，防止旧字段悄悄残留 */
-const META_KEYS = new Set(['title', 'date', 'updated', 'status', 'lists']);
+const META_KEYS = new Set(['title', 'date', 'author', 'updated', 'status', 'lists']);
 const BOARD_KEYS = new Set(['title', 'source', 'lists']);
 const LIST_KEYS = new Set(['id', 'title', 'max_preview_count']);
 
@@ -39,7 +40,7 @@ const warn = (msg) => warnings.push(msg);
 // Windows PowerShell 5.1 的 Set-Content -Encoding utf8 会写 BOM，
 // Vite 读 package.json 时会报 "Unexpected token ''"。这里提前拦住。
 const BOM = [0xef, 0xbb, 0xbf];
-const TEXT_EXT = new Set(['.json', '.mjs', '.js', '.ts', '.astro', '.css', '.md', '.txt', '.yml', '.yaml']);
+const TEXT_EXT = new Set(['.json', '.mjs', '.js', '.ts', '.astro', '.css', '.md', '.mdx', '.txt', '.yml', '.yaml']);
 const SKIP_DIR = new Set(['node_modules', 'dist', '.astro', '.git', '.wrangler', 'drafts']);
 
 function checkBom(dir, depth = 0) {
@@ -99,12 +100,20 @@ function extractMeta(source) {
 }
 
 const articles = new Map();
+const articleFiles = new Map(); // slug → 文件名，用来抓 .astro / .mdx 同名
 if (!fs.existsSync(ARTICLES_DIR)) {
   fail('缺少 articles/ 目录');
 } else {
   for (const file of fs.readdirSync(ARTICLES_DIR)) {
-    if (!file.endsWith('.astro') || file.startsWith('_')) continue;
-    const slug = file.replace(/\.astro$/, '');
+    if (file.startsWith('_')) continue;
+    const ext = ARTICLE_EXTS.find((e) => file.endsWith(e));
+    if (!ext) continue;
+    const slug = file.slice(0, -ext.length);
+    if (articleFiles.has(slug)) {
+      fail(`slug 重复：articles/${articleFiles.get(slug)} 与 articles/${file} 会生成同一个 /posts/${slug}/`);
+      continue;
+    }
+    articleFiles.set(slug, file);
     const meta = extractMeta(fs.readFileSync(path.join(ARTICLES_DIR, file), 'utf8'));
     if (!meta) {
       fail(`articles/${file} 缺少 export const meta = { ... }`);
@@ -112,6 +121,20 @@ if (!fs.existsSync(ARTICLES_DIR)) {
     }
     if (!meta.title) fail(`articles/${file} 的 meta 缺 title`);
     if (!meta.date || !/^\d{4}-\d{2}-\d{2}$/.test(meta.date)) fail(`articles/${file} 的 meta.date 不是 YYYY-MM-DD`);
+    if (meta.author !== undefined) {
+      if (!Array.isArray(meta.author)) {
+        fail(`articles/${file} 的 meta.author 必须是字符串数组（哪怕只有一个人也要写成 ['名字']）`);
+      } else {
+        for (const name of meta.author) {
+          if (typeof name !== 'string' || name.trim() === '') {
+            fail(`articles/${file} 的 meta.author 里有空值或非字符串`);
+          }
+        }
+        if (new Set(meta.author).size !== meta.author.length) {
+          fail(`articles/${file} 的 meta.author 里有重复的名字`);
+        }
+      }
+    }
     for (const k of Object.keys(meta)) {
       if (!META_KEYS.has(k)) {
         fail(`articles/${file} 的 meta 有未支持的字段：${k}（只允许 ${[...META_KEYS].join(' / ')}）`);
@@ -180,6 +203,7 @@ for (const board of BOARD_IDS) {
 
 // ---------- 文章声明 ----------
 const placed = new Map(); // `${list}/${id}` → slug
+const autoLists = new Set(); // 文章声明了、index.json 里没登记的列表
 let placedCount = 0;
 
 for (const [slug, meta] of articles) {
@@ -206,8 +230,9 @@ for (const [slug, meta] of articles) {
       fail(`${slug} 的 meta.lists（${p.list}）的 list_index 必须是数字`);
     }
     if (!listOwner.has(p.list)) {
-      fail(`${slug} 声明进了不存在的列表：${p.list}`);
-      continue;
+      // 不报错：渲染期会自动建一个默认列表（title = id、展示全部条目）。
+      // 这里只记一笔，免得拼错的列表 id 悄悄长出一个新列表还没人发现。
+      autoLists.add(p.list);
     }
 
     const key = `${p.list}/${p.id}`;
@@ -218,6 +243,9 @@ for (const [slug, meta] of articles) {
 }
 
 // ---------- 报告 ----------
+for (const id of autoLists) {
+  warn(`列表 "${id}" 未在 index.json 登记，渲染时按默认值新建（title = id，展示全部条目）`);
+}
 for (const [slug, meta] of articles) {
   if (!meta.lists?.length) warn(`只进编年板块（未声明列表）：${slug}`);
 }

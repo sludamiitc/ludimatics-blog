@@ -7,6 +7,7 @@ export const meta = {
   title: '随机变量上的施术之手',
   date: '2026-11-27',
   updated: '2026-11-27',
+  author: ['sludamiitc'],
   status: 'published',
   lists: [{ list: 'math-learning', id: '11-27', list_index: 0}],
 };
@@ -26,13 +27,17 @@ export const meta = {
 
 <p>在普林斯顿概率论教材上给出的生成函数的定义是这样的</p>
 
-<Math tex="\displaystyle G_X(s) = \mathbb{E}[s^X] = \int_{-\infty}^{\infty} s^x f_X(x) dx" display />
-
-<p>书上总是从离散型随机变量开始讲，但是如果我们稍稍往后学的话，不难发现我们也可以用连续型随机变量配合狄拉克函数来表示 所以说这个公式是更加通用的。</p>
+<Math tex={String.raw`G_X(s) = \mathbb{E}[s^X] = \int_{-\infty}^{\infty} s^x f_X(x) dx`} display/>
 
 <br/>
 
-<p>这其实是用一个指数函数去做了一个广义上的卷积，我们不妨把卷积就看成是两个无穷向量的点乘。那么对于独立的离散型随机变量上的卷积来讲。它就可以写成这个点乘</p>
+<Math tex={String.raw`G_X(s) = \mathbb{E}[s^X] = \sum_{x=0}^{\infty} s^x \mathbb{P}(X = x)`} display />
+
+<p>书上给的是关于离散型随机变量和连续型随机变量的两种形式，不过在之后我们会使用一个强大的数学工具将其统一。</p>
+
+<br/>
+
+<p>这其实是用一个指数函数去做了一个广义上的卷积，而我们在学两个独立随机变量的卷积的时候通常接触到的公式是：对于 <Math tex={String.raw`Z = X+Y`} /> 我们有 <Math tex={String.raw`f_Z(z) = \int_{-\infty}^{\infty} f_X(t)f_Y(z-t) dt`} /> 但是这样就有一点不好，就是我们学习的是一个<strong>公式</strong>而非<strong>运算符</strong>。公式总是令人头痛，而运算符总是相对优雅。那么这样，我们不妨把卷积就看成是两个无穷向量的<strong>点乘</strong>。那么对于独立的离散型随机变量上的卷积来讲。它就可以写成这个点乘</p>
 
 <Math
   display
@@ -49,20 +54,19 @@ export const meta = {
 = \sum_{k=0}^{t} p_k\, q_{t-k}`}
 />
 
-<p>那么我们再回想一下什么是一个点积，<Math tex={String.raw`\langle \mathbf{u}, \mathbf{v} \rangle`} /> 是不是在描述 <Math tex={String.raw`\mathbf{u}`}/> 和 <Math tex={String.raw`\mathbf{v}`}/> 互相之间的<strong>重叠测度</strong>？那如果<Math tex={String.raw`\mathbf{u},\mathbf{v}`}/> 都是归一化的，那么这个点积就是两个向量的<strong>重叠率</strong>。恰好，如果我们把所有的随机变量都看成一个向量的话，那么它们已经是归一化的了。这是一个非常曼妙的性质，从这个性质出发，我们上述的
-<Math tex={String.raw`\displaystyle \mathbb{P}(X + Y = t) = \mathrm{Vector}(X) \cdot \mathrm{Vector}(t - Y)`}/> 的这个点积就自动的将自己说服为了随机变量<Math tex={String.raw`\mathbf{X},\mathbf{t-Y}`}/>的重叠率。而等式右边表示的正是这两个随机变量相等的概率。</p>
+<p>回想一下什么是点积？<Math tex={String.raw`\langle \mathbf{u}, \mathbf{v} \rangle`} /> 是不是在描述 <Math tex={String.raw`\mathbf{u}`}/> 和 <Math tex={String.raw`\mathbf{v}`}/> 互相之间的<strong>重叠测度</strong>？那如果<Math tex={String.raw`\mathbf{u},\mathbf{v}`}/> 都是归一化的，那么这个点积就是两个向量的<strong>重叠率</strong>。恰好，如果我们把所有的随机变量都看成一个向量的话，那么它们已经是归一化的了。这是一个非常曼妙的性质，有了这个性质，我们上述的 <Math tex={String.raw`\displaystyle \mathbb{P}(X + Y = t) = \mathrm{Vector}(t-X) \cdot \mathrm{Vector}(Y)`}/> 的这个点积就自动的将自己说服为了随机变量<Math tex={String.raw`\mathbf{X},\mathbf{t-Y}`}/>的重叠率。那么大名鼎鼎的卷积公式 <Math tex={String.raw`\mathbb{P}(X+Y=t)=\sum_{k=0}^{\infty} \mathbb{P}(X=t-k) \mathbb{P}(Y=k)`} /> 其实就是在用随机变量 <Math tex={String.raw`t-X`} /> 和随机变量 <Math tex={String.raw`Y`} /> 做一个点积的运算而已，而这个运算结果正是 <Math tex={String.raw`X=t-Y`} /> 的概率。 </p>
 
 <br/>
 
-<p>现在我们就掌握了一个概念，即<strong>点积描述了两个向量的相似程度</strong>。或者说点乘(或者说是卷积)一个向量 <Math tex={String.raw`s`} /> 这个操作就是用 <Math tex={String.raw`s`} /> 对于这个向量进行<strong>特征提取</strong>。</p>
+<p>现在我们就掌握了一个概念，即<strong>点积描述了两个向量的相似程度</strong>。或者说点乘 <Math tex={String.raw`\mathbf{s} \cdot \mathbf{v}`} /> 这个操作就是用特征 <Math tex={String.raw`\mathbf{s}`} /> 对于这个向量进行<strong>特征提取</strong>。而点乘的结果我们将其称为<strong><Math tex={String.raw`\mathbf{v}`} />关于特征<Math tex={String.raw`\mathbf{s}`} />的特征测度</strong></p>
 
 <br/>
 
-<p>这里我喜欢用一个大家最熟悉不过的例子，就是欧氏空间下的笛卡尔坐标系。假如说我们现在有一个三维空间下的向量 <Math tex={String.raw`\mathbf{v}`}/> 我们对它进行的最常见的特征提取就是分别用 <Math tex={String.raw`(1,0,0),(0,1,0),(0,0,1)`}/> 三个常量去对它进行特征提取来看它和这三个向量的相似程度是多少。假如我们点乘得到 <Math tex={String.raw`\mathbf{v} \cdot (1,0,0) = a,\mathbf{v} \cdot (0,1,0) = b,\mathbf{v} \cdot (0,0,1) = c`}/> 在这个时候教授解析几何的老师们通常就会告诉你 <Math tex={String.raw`(a,b,c) = \mathbf{v}`} />。 当然写书的人若不是发神经病一般都会写作 <Math tex={String.raw`\mathbf{v} = (a,b,c)`} />。 不过为了展示我所希望展示的数学的演算过程，我就把 <Math tex={String.raw`\mathbf{v}`} /> 放到了右边。 </p>
+<p>这里我喜欢用一个大家最熟悉不过的例子，就是欧氏空间下的笛卡尔坐标系。假如说我们现在有一个三维空间下的向量 <Math tex={String.raw`\mathbf{v}`}/> 我们对它进行的最常见的特征提取就是分别用 <Math tex={String.raw`(1,0,0),(0,1,0),(0,0,1)`}/> 三个常量去对它进行特征提取来看它和这三个向量的特征测度是多少。假如我们点乘得到 <Math tex={String.raw`\mathbf{v} \cdot (1,0,0) = a,\mathbf{v} \cdot (0,1,0) = b,\mathbf{v} \cdot (0,0,1) = c`}/> 在这个时候教授解析几何的老师们通常就会告诉你 <Math tex={String.raw`(a,b,c) = \mathbf{v}`} />。 当然写书的人若不是发神经病一般都会写作 <Math tex={String.raw`\mathbf{v} = (a,b,c)`} />。 不过为了展示我所希望展示的数学的演算过程，我就把 <Math tex={String.raw`\mathbf{v}`} /> 放到了右边。 </p>
 
 <br/>
 
-<p>在质问老师们凭什么武断的认为 <Math tex={String.raw`\mathbf{v} = (a,b,c)`} /> 之前，不妨先不要先入为主的成为一个疯狂的怀疑论者。我们先思考一下：<strong>这说明了什么</strong>？这说明了如果用 <Math tex={String.raw`\mathcal{B} = \{(1,0,0),(0,1,0),(0,0,1)\}`} /> 对于三维欧氏空间 <Math tex={String.raw`\mathbb{R}^3`} /> 的任意一个向量进行特征提取，其提取出来的三个特征可以直接<strong>还原</strong>这个向量。或者说：它们对于向量 <Math tex={String.raw`\mathbf{v}`} /> 的特征提取是<strong>完备的</strong>。</p>
+<p>在质问老师们凭什么武断的认为 <Math tex={String.raw`\mathbf{v} = (a,b,c)`} /> 之前，不妨先不要先入为主的成为一个疯狂的怀疑论者。我们先思考一下：这说明了什么？这说明了如果用 <Math tex={String.raw`\mathcal{B} = \{(1,0,0),(0,1,0),(0,0,1)\}`} /> 这一特征族对于三维欧氏空间 <Math tex={String.raw`\mathbb{R}^3`} /> 的任意一个向量进行特征提取，其提取出来的三个特征测度可以直接<strong>还原</strong>这个向量。或者说：特征族 <Math tex={String.raw`\mathcal{B}`} /> 对于向量 <Math tex={String.raw`\mathbf{v}`} /> 的特征提取是<strong>完备的</strong>。</p>
 
 <br/>
 
@@ -74,4 +78,9 @@ export const meta = {
 
 <br/>
 
-<p> 映射<Math tex={String.raw`(v_1,v_2,v_3)\;\longleftrightarrow\;(v_1,v_2,v_3)`} /> 确实有点同义反复，但是它却是必要的推导。 </p>
+<p>映射<Math tex={String.raw`(v_1,v_2,v_3)\;\longleftrightarrow\;(v_1,v_2,v_3)`} /> 确实有点同义反复，但是它却是必要的推导。因为一旦我们替换特征族 <Math tex={String.raw`\mathcal{B}`} /> 中的元素，那么我们很容易发现它对于一个向量的特征提取可能是不完备的。这就回到了我们在学习线性代数时的知识，具体其实就是研究一个矩阵是否可逆。所以说我们就不在这里展开讲了。 </p>
+
+<br/>
+
+<p>那么我们还是回到一开始的离散型随机变量上来。稍微一想就能想出来，我们存在这样一个特征族 <Math tex={String.raw`\mathcal{B} = \{(1,0,0,0,\cdots),(0,1,0,0,\cdots),(0,0,1,0,\cdots),(0,0,0,1,\cdots),\cdots\}`} display/> 对于任意的非负离散型随机变量的特征提取是完备的。如果我们反过来再用随机变量的<strong>卷积运算符</strong>来理解这个特征族的话，它可以写成这样 <Math tex={String.raw`\mathcal{B} = \{S_n | n \in \mathbb{N}, \mathbb{P}(S_n = n) = 1\}`} display/> 那么所谓的 <Math tex={String.raw`S_n \cdot X = \mathbf{P}(S_n = X) = \mathbf{P}(X = n)`} /> 这样用一整个特征族对于 <Math tex={String.raw`X`} /> 提取出来的就是随机变量 <Math tex={String.raw`X`} /> 的<strong>分布列</strong>。<Math tex={String.raw`X`} /> 的分布列总是和 <Math tex={String.raw`X`} /> 一一对应的。 </p>
+

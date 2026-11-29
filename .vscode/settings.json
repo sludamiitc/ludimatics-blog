@@ -1,0 +1,40 @@
+{
+  // 编码：始终 UTF-8 无 BOM（PowerShell 的 BOM 曾让构建挂掉）
+  "files.encoding": "utf8",
+  "files.autoGuessEncoding": false,
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+
+  // 缩进与本项目一致
+  "editor.tabSize": 2,
+  "editor.detectIndentation": false,
+  // 折行、竖线统一由 用户设置（全局）管，这里不重复定义
+
+  // .astro 里的 Emmet（写 <div class="blk"> 时补全标签）
+  "emmet.includeLanguages": { "astro": "html" },
+
+  // snippet 排到补全列表最前，否则会被"文档词补全"压在下面：
+  // 那条词补全也叫 Math，选中它按 Tab 只是把已经敲好的 Math 再替换成 Math，
+  // 屏幕上什么都不变，看起来就像 Tab 失灵。
+  "editor.snippetSuggestions": "top",
+  "[astro]": {
+    // astro 里关掉文档词补全，避免和同名 snippet 打架
+    "editor.wordBasedSuggestions": "off"
+  },
+
+  // 别让 VS Code 去索引构建产物和依赖
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/.astro": true
+  },
+  "files.watcherExclude": {
+    "**/node_modules/**": true,
+    "**/dist/**": true,
+    "**/.astro/**": true
+  },
+
+  // 预览：内置 Simple Browser 打开本地服务
+  "simpleBrowser.focusLockIndicator.enabled": true
+}

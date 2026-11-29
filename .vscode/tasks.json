@@ -1,0 +1,52 @@
+{
+  "// 默认构建任务：Ctrl+Shift+B 起本地 dev server": "",
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "dev：本地预览",
+      "type": "shell",
+      "command": "pnpm dev",
+      "isBackground": false,
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "gen：校验 + 构建",
+      "type": "shell",
+      "command": "pnpm gen",
+      "group": "build",
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "edit：索引编辑器",
+      "type": "shell",
+      "command": "pnpm edit",
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": false },
+      "problemMatcher": []
+    },
+    {
+      "label": "stage：暂存白名单改动",
+      "type": "shell",
+      "command": "pnpm stage",
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "check：只校验不构建",
+      "type": "shell",
+      "command": "pnpm check",
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "// 只有手动跑这一条时才需要；dev server 自己会在文件增删时重写注册表": "",
+      "label": "registry：重建注册表（含 drafts）",
+      "type": "shell",
+      "command": "node tools/registry.mjs --with-drafts",
+      "presentation": { "reveal": "always", "panel": "shared", "clear": false },
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "Math 行内公式": {
+    "scope": "astro,html",
+    "prefix": "Math",
+    "body": "Math tex={String.raw`$1`} />",
+    "description": "<Math tex={String.raw`…`} />"
+  }
+}

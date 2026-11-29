@@ -1,0 +1,14 @@
+# 入库一律 LF。
+#
+# 编辑器那边的 files.eol 只管自己那台机器；没装 .vscode 的人（或别的编辑器）
+# 写进来就是 CRLF，diff 会变成整片 ^M。这一行是唯一的兜底。
+* text=auto eol=lf
+
+# 二进制：git 自己也能猜出来，但写死更省事，永远不会被当文本做换行转换。
+*.woff2 binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.pdf   binary

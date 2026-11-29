@@ -9,6 +9,9 @@
  * 代价是这份清单必须跟着文件走，所以它在 dev 里由 astro.config.mjs 的
  * 插件自动重写、在构建前由 tools/build.mjs 重写。
  *
+ * 文章有两种后缀：.astro（写 HTML）和 .mdx（写 markdown，官方集成编译）。
+ * 这里只是把真实文件名写进 import，两者一视同仁。
+ *
  * 生成物不进仓库：.gitignore 里挡掉了，否则 dev 生成的 drafts/ 路径
  * 会被提交上去，CI 上找不到 drafts/ 直接构建失败。
  */
@@ -20,14 +23,18 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'src', 'lib', 'articles.registry.ts');
 
 /** 收集 slug；同名时 articles/ 覆盖 drafts/ */
+export const ARTICLE_EXTS = ['.astro', '.mdx'];
+
 export function collectSlugs(withDrafts) {
   const found = new Map();
   const add = (dir) => {
     const abs = path.join(ROOT, dir);
     if (!fs.existsSync(abs)) return;
     for (const file of fs.readdirSync(abs)) {
-      if (!file.endsWith('.astro') || file.startsWith('_')) continue;
-      found.set(file.replace(/\.astro$/, ''), { slug: file.replace(/\.astro$/, ''), dir });
+      if (file.startsWith('_')) continue;
+      const ext = ARTICLE_EXTS.find((e) => file.endsWith(e));
+      if (!ext) continue;
+      found.set(file.slice(0, -ext.length), { slug: file.slice(0, -ext.length), dir, file });
     }
   };
   if (withDrafts) add('drafts'); // 先草稿，再让正式文章覆盖
@@ -42,7 +49,7 @@ export function writeRegistry(withDrafts) {
     '// 由 tools/registry.mjs 自动生成，不要手改，也不进仓库。',
     `// 本次生成：${withDrafts ? 'articles/ + drafts/' : '仅 articles/'}`,
     'export const registry: Record<string, () => Promise<{ default: unknown }>> = {',
-    ...entries.map((e) => `  ${JSON.stringify(e.slug)}: () => import('../../${e.dir}/${e.slug}.astro'),`),
+    ...entries.map((e) => `  ${JSON.stringify(e.slug)}: () => import('../../${e.dir}/${e.file}'),`),
     '};',
     '',
   ].join('\n');

@@ -11,6 +11,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ARTICLE_EXTS } from './registry.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const INDEX_PATH = path.join(ROOT, 'index.json');
@@ -45,21 +46,22 @@ function extractMeta(source) {
 
 function articlePool() {
   if (!fs.existsSync(ARTICLES_DIR)) return [];
-  return fs
-    .readdirSync(ARTICLES_DIR)
-    .filter((f) => f.endsWith('.astro') && !f.startsWith('_'))
-    .map((file) => {
-      const slug = file.replace(/\.astro$/, '');
-      const meta = extractMeta(fs.readFileSync(path.join(ARTICLES_DIR, file), 'utf8')) ?? {};
-      return {
-        slug,
-        title: meta.title ?? slug,
-        date: meta.date ?? '',
-        status: meta.status ?? '',
-        lists: Array.isArray(meta.lists) ? meta.lists : [],
-      };
-    })
-    .sort((a, b) => (a.date < b.date ? 1 : -1));
+  const out = [];
+  for (const file of fs.readdirSync(ARTICLES_DIR)) {
+    if (file.startsWith('_')) continue;
+    const ext = ARTICLE_EXTS.find((e) => file.endsWith(e));
+    if (!ext) continue;
+    const slug = file.slice(0, -ext.length);
+    const meta = extractMeta(fs.readFileSync(path.join(ARTICLES_DIR, file), 'utf8')) ?? {};
+    out.push({
+      slug,
+      title: meta.title ?? slug,
+      date: meta.date ?? '',
+      status: meta.status ?? '',
+      lists: Array.isArray(meta.lists) ? meta.lists : [],
+    });
+  }
+  return out.sort((a, b) => (a.date < b.date ? 1 : -1));
 }
 
 const readIndex = () => JSON.parse(fs.readFileSync(INDEX_PATH, 'utf8'));

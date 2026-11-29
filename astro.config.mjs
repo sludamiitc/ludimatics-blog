@@ -2,6 +2,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
+import mdx from '@astrojs/mdx';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { writeRegistry } from './tools/registry.mjs';
@@ -30,7 +31,7 @@ function devRegistry() {
 
       const onChange = (file) => {
         const norm = String(file).split(path.sep).join('/');
-        if (!/\/(articles|drafts)\/[^/]+\.astro$/.test(norm)) return;
+        if (!/\/(articles|drafts)\/[^/]+\.(astro|mdx)$/.test(norm)) return;
         rewrite(path.basename(norm));
       };
       server.watcher.on('add', onChange);
@@ -50,12 +51,20 @@ function devRegistry() {
 // https://astro.build/config
 export default defineConfig({
   site: 'https://ludimatics.com',
+  // .mdx 和 .astro 都是文章格式：前者写 markdown 段落，后者写 HTML 结构，
+  // 两者都能用 <Math> / <Note> / <Figure>，meta 都是 export const meta = {…}。
+  // MDX 里 markdown 与组件混排是由 Astro 官方编译器做的，不需要任何转码。
+  integrations: [mdx()],
   vite: {
     plugins: [devRegistry()],
   },
   markdown: {
     remarkPlugins: [remarkMath],
     rehypePlugins: [[rehypeKatex, { strict: false, trust: true }]],
+    // 关掉 smartypants：它会把 "…" 换成弯引号、-- 换成 —、... 换成 …，
+    // 于是同样一句话在 .md 和 .astro 里排出来不一样。这里要的是"两种写法同一种结果"，
+    // 不是英文印刷排版习惯。
+    smartypants: false,
     shikiConfig: {
       themes: { light: 'github-light', dark: 'vitesse-dark' },
       defaultColor: 'light',
