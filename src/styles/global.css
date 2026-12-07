@@ -1140,3 +1140,35 @@ pre code { background: none; border: 0; padding: 0; }
     font-size: .76rem;
   }
 }
+
+/* ============ 前言面板（Abstract 组件） ============ */
+
+/* 只有一格底色 + 一条细边。方框已经够多了，这里不再加阴影、圆角、色块标题。 */
+.abstract {
+  margin: 0 0 1.4rem;
+  padding: .8rem 1rem .85rem;
+  border: 1px solid var(--rule);
+  background: var(--paper-2);
+  font-size: .88rem;
+  line-height: 1.68;
+  color: var(--ink-soft);
+}
+
+.abstract > * + * { margin-top: .55em; }
+.abstract p { margin: 0; }
+.abstract p + p { margin-top: .55em; }
+.abstract ul,
+.abstract ol { margin: 0; padding-left: 1.25em; }
+
+.abstract-label {
+  display: block;
+  margin-bottom: .3rem;
+  font-family: var(--sans);
+  font-size: .66rem;
+  letter-spacing: .14em;
+  color: var(--ink-faint);
+}
+
+@media print {
+  .abstract { background: none; }
+}

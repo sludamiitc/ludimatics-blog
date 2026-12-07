@@ -1,0 +1,25 @@
+---
+/**
+ * 前言面板：文章开头的一块矩形摘要。
+ *
+ *   <Abstract label="前言">
+ *
+ *   随便写点**什么**，MDX 里就是普通 markdown（前后要空行）。
+ *
+ *   </Abstract>
+ *
+ * .astro 里把 markdown 换成标签即可：<p>…</p>、<ul><li>…</li></ul>。
+ * 样式在 global.css 的「前言面板（Abstract 组件）」一节。
+ */
+interface Props {
+  /** 面板左上角的小标签；省略则不显示标签行 */
+  label?: string;
+}
+
+const { label } = Astro.props;
+---
+
+<aside class="abstract">
+  {label && <span class="abstract-label">{label}</span>}
+  <slot />
+</aside>
