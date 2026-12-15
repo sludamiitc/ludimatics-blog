@@ -4,7 +4,7 @@ import Note from '../src/components/Note.astro';
 import Abstract from '../src/components/Abstract.astro';
 
 export const meta = {
-  title: '重新推导Cook-Torrance',
+  title: '重走微表面',
   date: '2026-12-13',
   updated: '2026-12-13',
   author: ['sludamiitc'],
@@ -53,9 +53,9 @@ Blinn-Phong模型的普及程度无论多么的广泛，它也无法称之为一
 <br/>
 那么怎么办？另辟蹊径！我们**用一个理想的物理结构去模拟物体表面的物理结构**！
 
-## Cook-Torrance
+## 重构微表面
 
-我们慷慨激昂的描述了如何从Blinn-Phong跃进到微表面模型，但实际上微表面模型才是古已有之的那个。它最早是在1967年发表的一篇名叫《Theory for Off-Specular Reflection From Roughened Surfaces》的物理学论文。后来与R.L.Cook发明了Cook-Torrance微表面模型的K.E.Torrance也是这篇论文的一作，可见其在图形学的地位。而Blinn-Phong模型则是在十年之后才被提出。所以以上所有有关如何从Blinn-Phong进步到Cook-Torrance全部为笔者的胡编乱造，仅为了便于说明其中的原理而发。
+我们慷慨激昂的描述了如何从Blinn-Phong跃进到微表面模型，但实际上微表面模型才是古已有之的那个。它最早是在1967年发表的一篇名叫*Theory for Off-Specular Reflection From Roughened Surfaces*的物理学论文。后来与R.L.Cook发明了Cook-Torrance微表面模型的K.E.Torrance也是这篇论文的一作，可见其在图形学的地位。而Blinn-Phong模型则是在十年之后才被提出。所以以上所有有关如何从Blinn-Phong进步到Cook-Torrance全部为笔者的胡编乱造，仅为了便于说明其中的原理而发。
 <br/>
 但是无论如何，现在我们都知道了Cook-Torrance相比于简单的Blinn-Phong模拟其不同之处在于它**用一个简单的物理模型去模拟复杂的物理模型**。当然没有一个**王之意志**告诉我们这样做一定会更快更好更真实，但是从实际的渲染效果来说，它确实是取得了非常大的进步。
 <br/>
@@ -71,9 +71,9 @@ Blinn-Phong模型的普及程度无论多么的广泛，它也无法称之为一
 由此可见我们就知道了描述**一束光**的物理量为 **辐亮度 $L$**，单位为 $\mathrm {W/(m^2 \cdot sr)}$。
 <br/>
 我们往往并不去直接研究空间当中的一个点的辐照度，我们一般研究曲面上的一个面元的辐照度。有了**面元**我们就有了**法向量**，有了法向量就可以将这个式子转化为
-
-<Math display tex={String.raw`E = \int_\Omega L \cdot (\mathbf n \cdot \omega) \mathrm d \omega`} />
-
+$$
+\tag{twistzz} E = \int_\Omega L \cdot (\mathbf n \cdot \omega) \mathrm d \omega
+$$
 <br/>
 当然，会有人告诉你还有一个物理量叫做 **辐射强度 $I$**，单位为 $\mathrm {W/sr}$。但是它实际上只是关于辐亮度在面积下的 $\delta$ 分布。主要是用于描述点光源的能量。
 <br/>
@@ -114,16 +114,53 @@ Blinn-Phong模型的普及程度无论多么的广泛，它也无法称之为一
 <Math display tex={String.raw`1 = \int_{\mathbf x \in \mathrm d A} \mathbf N \cdot \mathbf n {\mathrm d s \over \mathrm d A}`}/>
 于是我们再次标记 $\mathrm{d}\mu(\mathbf{x}) := \frac{\mathrm{d}s}{\mathrm{d}A}$。这样的话 $\mu$ 就是一个**在正对面元 $\mathrm d A$ 的前提下的归一化的分布**，我们之后讨论的所有的分布都是基于这个人见人爱的分布。
 <br/>
-我们已经将微表面模型写成一个优美而性感的数学方程，那么现在我们就可以考虑一束以 $\mathbf \omega_i$ 方向打进来的光线和以 $\omega_o$ 为观察角度的关系了。几何光学告诉我们光线在平面上的入射角和反射角是相等的，即可得知只有法向量和半程向量同向的微表面才可以让 $\mathbf \omega_i$ 方向的入射光对于 $\omega_o$ 的观察角度产生贡献。而对于发生在这些微表面之上的反射，我们可以给出一个反射函数 $r(\theta,\lambda)$，其中 $\theta$ 为光线的入射角和出射角。 这个方程由在微表面 $\mathrm d A$ 上采样到的材质参数决定，描述出射光线和入射光线的能量的比值。
+我们已经将微表面模型写成一个优美而性感的数学方程，那么现在我们就可以考虑一束以 $\mathbf \omega_i$ 方向打进来的光线和以 $\omega_o$ 为观察角度的关系了。几何光学告诉我们光线在平面上的入射角和反射角是相等的，即可得知只有法向量和半程向量同向的微表面才可以让 $\mathbf \omega_i$ 方向的入射光对于 $\omega_o$ 的观察角度产生贡献。而对于发生在这些微表面之上的反射，我们可以给出一个反射函数 $F(\theta,\lambda)$，其中 $\theta$ 为光线的入射角和出射角。 这个方程由在微表面 $\mathrm d A$ 上采样到的材质参数决定，描述出射光线和入射光线的能量的比值。
 <br/>
-前面我们给出的所有的数学公式都是在**固定光的波长**的前提下讨论的，这让我们只需要关注能量的变化。根据菲涅尔公式，函数 $r$ 必然波长相关（如果按照真实物理来说的话，它甚至还是光的偏振方向相关的。但是在一般的渲染引擎中我们无力携带所有的光线的偏振信息，所以只得对此作罢），之后我们会用一个菲涅尔的简化公式展开这个函数。
+前面我们给出的所有的数学公式都是在**固定光的波长**的前提下讨论的，这让我们只需要关注能量的变化。根据菲涅尔公式，函数 $F$ 必然波长相关（如果按照真实物理来说的话，它甚至还是光的偏振方向相关的。但是在一般的渲染引擎中我们无力携带所有的光线的偏振信息，所以只得对此作罢），之后我们会用一个菲涅尔的简化公式展开这个函数。
 <br/>
-大致解决了所有法向为 $\mathbf H$ 的微表面将如何反射光这个问题之后，我们现在解决法向 $\mathbf H$ 的微表面有多少的问题。前面我们定义了 $\mathbf n$ 本质上还是关于 $\mathrm d A$ 上坐标 $\mathbf x$ 的函数 $\mathbf n(\mathbf x)$。那么关于 $\mathbf n$ 的PDF我们又可以写作 $D_x(\mathbf h)$ 定义在宏观面元的正半球 $\Omega_+$ 之上。那根据概率分布的基本性质就有 $\int_{\Omega_+}D_x(\omega) \mathrm d \omega = 1$。但是我们并不是很关心 $D_x(\mathbf h)$ 是怎么样的。我们更加在意以面元 $s$ 或者是 $\mu$ 为世界变量定义的概率分布 $D(\mathbf h)$。通过一个简单的换元可得 $D_x(\mathbf h) = D(\mathbf h) \mathbf h \cdot \mathbf N$，于是就有。
+大致解决了所有法向为 $\mathbf H$ 的微表面将如何反射光这个问题之后，我们现在解决法向 $\mathbf H$ 的微表面有多少的问题。前面我们定义了 $\mathbf n$ 本质上还是关于 $\mathrm d A$ 上坐标 $\mathbf x$ 的函数 $\mathbf n(\mathbf x)$。那么关于 $\mathbf n$ 的 $PDF$ 我们又可以写作 $D_x(\mathbf h)$ 定义在宏观面元的正半球 $\Omega_+$ 之上。那根据概率分布的基本性质就有 $\int_{\Omega_+}D_x(\omega) \mathrm d \omega = 1$。但是我们并不是很关心 $D_x(\mathbf h)$ 是怎么样的。我们更加在意以面元 $s$ 或者是 $\mu$ 为世界变量定义的概率分布 $D(\mathbf h)$。通过一个简单的换元可得 $D_x(\mathbf h) = D(\mathbf h) \mathbf h \cdot \mathbf N$，于是就有。
 
 $$
 \int_{\Omega_+}D(\omega)\omega \cdot \mathbf N \mathrm d \omega = 1
 $$
 
 从这个方程我们知道 $D(\mathbf h) \mathrm d \mathbf h$ 可以被认为是法线为 $\mathbf h$ 的所有微表面的面积与 $\mathrm d A$ 的比值。而我们最终想写出来的积分式是一个关于 $\omega_i$ 的积分，所以我们得进行**公式化的换元**
+<br/>
+已知 $\mathbf H = {{\omega_i + \omega_o} \over {\|\omega_i + \omega_o\|}}$，说白了就是 $\mathbf H, \omega_i, \omega_o$ 全在一个平面内并且 $\measuredangle(\omega_o, \mathbf H)=\measuredangle(\mathbf H, \omega_i)$。我们方以 $\omega_o$ 为单位球的**极轴**，且定义 $\langle \mathbf H, \omega_i\rangle = \theta$。此刻 $\mathbf H$ 的球坐标为 $(\theta, \phi)$，而 $\omega_i$ 的球坐标为 $(2\theta, \phi)$。现在可以计算
+$$
+\mathrm d \omega_i = sin(2\theta) \mathrm d (2\theta) \mathrm d \phi = 4cos(\theta)sin(\theta) \mathrm d \theta \mathrm d \phi = 4(\omega_i \cdot \mathbf H)\mathrm d \mathbf H
+$$
 
+终于得以书写光照积分了
 
+$$
+L_o(\omega_o, \lambda) (\omega_o \cdot \mathbf N) = \int_{\Omega_+} L_i(\omega_i, \lambda) (\omega_i \cdot \mathbf H) F(\langle \mathbf H, \omega_i\rangle, \lambda) {D(\mathbf H) \over 4(\omega_i \cdot \mathbf H) } \mathrm d \omega_i
+$$
+
+简化一下
+
+$$
+L_o(\omega_o, \lambda)  = \int_{\Omega_+} {L_i(\omega_i, \lambda) F(\langle \mathbf H, \omega_i\rangle, \lambda) D(\mathbf H) \over 4(\omega_o \cdot \mathbf N) } \mathrm d \omega_i
+$$
+
+因为我们定义 $L_o$ 是从**宏观面元 $\mathrm d A$ 上出射的辐亮度**。它在半球上的形式也必须满足式 $(twistzz)$ ，换个说法就是如果一个接收者试图计算面元 $\mathrm d A$ 对自身的能量贡献时，它们采用的面积肯定是 $\mathrm d A$ 对它的**正对面积** $\mathrm d A(\omega_o \cdot N)$，由此方程的坐标一开始有一个 $(\omega_o \cdot N)$。
+<br/>
+但这还不是这个方程的完全体，我们漏考虑了一个情况。
+<br/>
+我们在推到的过程中将所有的微表面拿出来单独考虑并且**直接求积**，但这些微表面的分布是有相互的几何关系的。也就是说一个光线在到达它的**理想中的微表面**（也就是微表面法向和半程向量同项的微表面）前可能先一步被命中不和的其他表面拦住，又或者它在与其**理想中的微表面**产生反射之后其反射光线又被其他表面挡住。所以不能完全不考虑光线的**遮挡率**。解决这个问题的方法就是在方程里面加一个光线的**成功反射率** $G$ 项。
+
+<Abstract label = "">
+为人所津津乐道的是，这个 $G$ 项又带来了一个新的问题。这便是图形学的志气所在。
+</Abstract>
+
+![](/figs/sudden-idea/BRDF-without-G.jpg)
+
+最终的形式
+
+$$
+L_o(\omega_o, \lambda)  = \int_{\Omega_+} {L_i(\omega_i, \lambda) F(\langle \mathbf H, \omega_i\rangle, \lambda) \cdot G \cdot D(\mathbf H)  \over 4(\omega_o \cdot \mathbf N) } \mathrm d \omega_i
+$$
+
+## Cook-Torrance
+
+这并不是整个旅途的重点，因为 $F,G,D$ 三项到现在为止都还是三个黑盒。而论文 *A reflectance model for computer grapics*正是为此而生。
