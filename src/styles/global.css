@@ -466,21 +466,27 @@ main { padding: 2.2rem 0 5rem; }
 
 
 .prose h2 {
-  font-size: 1.35rem;
+  font-size: 1.62rem;
   font-weight: 600;
-  line-height: 1.4;
-  margin-top: 2.4rem;
-  padding-bottom: 0.25rem;
+  line-height: 1.32;
+  letter-spacing: -0.005em;
+  margin-top: 2.7rem;
+  padding-bottom: 0.3rem;
   border-bottom: 1px solid var(--rule);
 }
 
 .prose h3 {
-  font-size: 1.09rem;
-  font-weight: 600;
-  margin-top: 1.8rem;
+  font-size: 1.26rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-top: 2rem;
 }
 
-.prose h4 { font-size: 1rem; margin-top: 1.5rem; }
+.prose h4 {
+  font-size: 1.08rem;
+  font-weight: 700;
+  margin-top: 1.6rem;
+}
 
 .prose a {
   color: var(--link);
@@ -724,6 +730,14 @@ pre code { background: none; border: 0; padding: 0; }
   /* 不设 overflow: auto —— 那会把超宽公式变成横向滚动框，打印时被硬切。
      公式必须自己用 aligned 断行（KaTeX 不做自动折行）。 */
   overflow: visible;
+}
+
+/* 带 \tag 编号的公式：给编号留出右边的地方。
+   KaTeX 把编号绝对定位在 right:0，公式本身又居中占满整栏，
+   于是宽公式的尾巴会和编号叠在一起。留出 padding 后，居中的公式左移，
+   编号仍贴右边缘。用 rem 而不是 em：这个值不能随下面的自动缩放一起变小。 */
+.katex-display > .katex > .katex-html:has(> .katex-tag) {
+  padding-right: 4.6rem;
 }
 @media print {
   /* 一整个公式尽量别跨页断开 */

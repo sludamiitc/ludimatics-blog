@@ -120,7 +120,9 @@ if (!fs.existsSync(ARTICLES_DIR)) {
       continue;
     }
     if (!meta.title) fail(`articles/${file} 的 meta 缺 title`);
-    if (!meta.date || !/^\d{4}-\d{2}-\d{2}$/.test(meta.date)) fail(`articles/${file} 的 meta.date 不是 YYYY-MM-DD`);
+    if (!meta.date || !/^\d{4}-\d{2}-\d{2}$/.test(meta.date)) {
+      fail(`articles/${file} 的 meta.date 不是 YYYY-MM-DD（月和日要补零，写成 2026-12-07）`);
+    }
     if (meta.author !== undefined) {
       if (!Array.isArray(meta.author)) {
         fail(`articles/${file} 的 meta.author 必须是字符串数组（哪怕只有一个人也要写成 ['名字']）`);

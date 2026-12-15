@@ -68,4 +68,44 @@ const { meta, crumbs = [] } = Astro.props;
       toc.hidden = false;
     }
   }
+
+  /**
+   * 公式自适应：只缩不放。
+   *
+   * KaTeX 不做折行（white-space: nowrap），公式比栏宽时只能溢出。
+   * 这里量出公式的自然宽度，超了就按比例缩字号，缩到刚好放得下为止。
+   * 公式本身是 em 单位排的，所以缩字号等于整体等比缩小，不会错位。
+   * 长公式的正确做法仍然是自己用 aligned 断行；这个只是兜底，
+   * 免得一个字符之差就让公式压到编号上或者越出正文栏。
+   */
+  const fitMath = () => {
+    for (const box of document.querySelectorAll<HTMLElement>('.prose .katex-display')) {
+      const html = box.querySelector<HTMLElement>('.katex-html');
+      if (!html) continue;
+
+      box.style.fontSize = ''; // 先复位，否则会按上一轮的缩放再量一次
+      const padRight = parseFloat(getComputedStyle(html).paddingRight) || 0;
+
+      // 自然宽度：改成 inline-block 让它 shrink-to-fit。绝对定位的编号不算在内，
+      // 编号的位置由 CSS 的 padding-right 单独留出来。
+      const prev = html.style.display;
+      html.style.display = 'inline-block';
+      const natural = html.offsetWidth - padRight;
+      html.style.display = prev;
+
+      const avail = html.clientWidth - padRight;
+      if (natural > avail + 1) {
+        box.style.fontSize = `${Math.max(0.55, avail / natural).toFixed(4)}em`;
+      }
+    }
+  };
+
+  fitMath();
+  let pending = 0;
+  addEventListener('resize', () => {
+    clearTimeout(pending);
+    pending = setTimeout(fitMath, 120);
+  });
+  // 打印前重算：纸上的栏宽和屏幕上不一样
+  addEventListener('beforeprint', fitMath);
 </script>

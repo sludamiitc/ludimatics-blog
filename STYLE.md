@@ -99,6 +99,7 @@ html { font-size: 16px; }                          /* 手机 */
 | 全站页头页脚（导航、阅读控件） | `src/layouts/Base.astro` |
 | 方块组件 | `src/components/Block.astro` |
 | 边注 `<Note>` | `src/components/Note.astro` |
+| 前言面板 `<Abstract>` | `src/components/Abstract.astro` + global.css 末尾那一节 |
 | 公式 `<Math>`、代码 `<Code>` | `src/components/*.astro` |
 | 关于页 | `src/pages/about.astro` |
 | 站名、域名、邮箱 | `index.json` 的 `site` 段 + `astro.config.mjs` 的 `site` |
