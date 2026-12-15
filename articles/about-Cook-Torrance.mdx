@@ -80,7 +80,7 @@ $$
 而又是什么决定了场景下的摄影机所看到的画面呢？
 ![camera](/figs/sudden-idea/camera-chengxiang.jpg)
 
-我们把摄像机的近平面想象成一个可以捕获穿过这个平面的捉光板，那么我们屏幕上的像素点或者说是**纹素(texel)** 对应的就是这个成像近平面的一个片元，我们称之为**像元**。决定这个纹素所呈现的颜色的即为这个近平面上的像元所捕获到的能量。显然，我们可以用辐照度 $E$ 去描述这个像元上的能量。如果我们要计算这个点上的辐照度的话，我们只能对于入射角度落在这个**焦点对像元所张开的立体角 $\Omega$ 内**的光线。因为在这个角度范围外的光线虽然会经过这个近平面，但是它们不会经过焦点，所以我们不能将其也计入积分。
+我们把摄像机的近平面想象成一个可以捕获穿过这个平面的捉光板，那么我们屏幕上的像素点或者说是**像元(pixel)** 对应的就是这个成像近平面的一个片元。决定这个pixel所呈现的颜色的即为它捕获到的能量。显然，我们可以用辐照度 $E$ 去描述这个像元上的能量。如果我们要计算这个点上的辐照度的话，我们只能对于入射角度落在这个**焦点对像元所张开的立体角 $\Omega$ 内**的光线。因为在这个角度范围外的光线虽然会经过这个近平面，但是它们不会经过焦点，所以我们不能将其也计入积分。
 <br/>
 于是我们就有
 
@@ -126,7 +126,7 @@ $$
 
 从这个方程我们知道 $D(\mathbf h) \mathrm d \mathbf h$ 可以被认为是法线为 $\mathbf h$ 的所有微表面的面积与 $\mathrm d A$ 的比值。而我们最终想写出来的积分式是一个关于 $\omega_i$ 的积分，所以我们得进行**公式化的换元**
 <br/>
-已知 $\mathbf H = {{\omega_i + \omega_o} \over {\|\omega_i + \omega_o\|}}$，说白了就是 $\mathbf H, \omega_i, \omega_o$ 全在一个平面内并且 $\measuredangle(\omega_o, \mathbf H)=\measuredangle(\mathbf H, \omega_i)$。我们方以 $\omega_o$ 为单位球的**极轴**，且定义 $\langle \mathbf H, \omega_i\rangle = \theta$。此刻 $\mathbf H$ 的球坐标为 $(\theta, \phi)$，而 $\omega_i$ 的球坐标为 $(2\theta, \phi)$。现在可以计算
+已知 $\mathbf H = {{\omega_i + \omega_o} \over {\|\omega_i + \omega_o\|}}$，说白了就是 $\mathbf H, \omega_i, \omega_o$ 全在一个平面内并且 $\measuredangle(\omega_o, \mathbf H)=\measuredangle(\mathbf H, \omega_i)$。我们方以 $\omega_o$ 为单位球的**极轴**，且设 $\langle \mathbf H, \omega_i\rangle = \theta$。此刻 $\mathbf H$ 的球坐标为 $(\theta, \phi)$，而 $\omega_i$ 的球坐标为 $(2\theta, \phi)$。现在可以计算
 $$
 \mathrm d \omega_i = sin(2\theta) \mathrm d (2\theta) \mathrm d \phi = 4cos(\theta)sin(\theta) \mathrm d \theta \mathrm d \phi = 4(\omega_i \cdot \mathbf H)\mathrm d \mathbf H
 $$
@@ -143,7 +143,7 @@ $$
 L_o(\omega_o, \lambda)  = \int_{\Omega_+} {L_i(\omega_i, \lambda) F(\langle \mathbf H, \omega_i\rangle, \lambda) D(\mathbf H) \over 4(\omega_o \cdot \mathbf N) } \mathrm d \omega_i
 $$
 
-因为我们定义 $L_o$ 是从**宏观面元 $\mathrm d A$ 上出射的辐亮度**。它在半球上的形式也必须满足式 $(twistzz)$ ，换个说法就是如果一个接收者试图计算面元 $\mathrm d A$ 对自身的能量贡献时，它们采用的面积肯定是 $\mathrm d A$ 对它的**正对面积** $\mathrm d A(\omega_o \cdot N)$，由此方程的坐标一开始有一个 $(\omega_o \cdot N)$。
+因为我们定义 $L_o$ 是从**宏观面元 $\mathrm d A$ 上出射的辐亮度**。它在半球上的形式也必须满足式 $(twistzz)$ ，换个说法就是如果一个接收者试图计算面元 $\mathrm d A$ 对自身的能量贡献时，它们采用的面积肯定是 $\mathrm d A$ 对它的**正对面积** $\mathrm d A(\omega_o \cdot N)$，由此等号的左边一开始有一个 $(\omega_o \cdot N)$。
 <br/>
 但这还不是这个方程的完全体，我们漏考虑了一个情况。
 <br/>
@@ -164,3 +164,6 @@ $$
 ## Cook-Torrance
 
 这并不是整个旅途的重点，因为 $F,G,D$ 三项到现在为止都还是三个黑盒。而论文 *A reflectance model for computer grapics*正是为此而生。
+<br/>
+就算我们不考虑白菜的细胞结构，就算图形程序员确实不能随随便便的跨行到别的研究所，想要用 $F, G, D$ 去尽量拟合**世间万物**依然复杂的要命。作为图形学研究者，我们不能像major赛季后开直播的选手一样解答世间万物。我们必须找到一个以1981年的电脑性能可以计算的简化模型。
+
