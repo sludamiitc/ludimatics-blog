@@ -1,8 +1,16 @@
 ---
 import '../styles/global.css';
 import 'katex/dist/katex.min.css';
+// 正文粗细的档位：200–900 八个字面全都要（一个档位对应一份字面）。
+// 每个 css 内部按 unicode-range 切成一百多片，浏览器只下页面真正用到字符的那几片。
+import '@fontsource/noto-serif-sc/200.css';
+import '@fontsource/noto-serif-sc/300.css';
+import '@fontsource/noto-serif-sc/400.css';
+import '@fontsource/noto-serif-sc/500.css';
 import '@fontsource/noto-serif-sc/600.css';
-import '@fontsource/noto-serif-sc/700.css'; // 700 是 <strong> 用的；没有它中文加粗是假的
+import '@fontsource/noto-serif-sc/700.css';
+import '@fontsource/noto-serif-sc/800.css';
+import '@fontsource/noto-serif-sc/900.css';
 import { designVars } from '../lib/design';
 
 interface Props {
@@ -57,9 +65,11 @@ const pageTitle = title ? `${title} · Ludimatics` : 'Ludimatics — 开发日�
         const t = localStorage.getItem('ld-theme');
         const w = localStorage.getItem('ld-width');
         const s = localStorage.getItem('ld-size');
+        const fw = localStorage.getItem('ld-weight') || '400';
         if (t) r.dataset.theme = t;
         if (w) r.dataset.width = w;
         if (s) r.dataset.size = s;
+        r.dataset.weight = fw;
       })();
     </script>
   </head>
@@ -82,6 +92,7 @@ const pageTitle = title ? `${title} · Ludimatics` : 'Ludimatics — 开发日�
         <button type="button" data-act="theme" aria-label="明暗主题">◐</button>
         <button type="button" data-act="width" aria-label="版心宽度">⇔</button>
         <button type="button" data-act="size" aria-label="字号">A</button>
+        <button type="button" data-act="weight" aria-label="正文粗细" title="正文粗细">400</button>
       </div>
     </header>
 
@@ -99,15 +110,19 @@ const pageTitle = title ? `${title} · Ludimatics` : 'Ludimatics — 开发日�
         theme: ['', 'light', 'dark'],
         width: ['', 'wide', 'narrow'],
         size: ['', 'lg', 'xl', 'sm'],
+        weight: ['200', '300', '400', '500', '600', '700', '800', '900'],
       };
 
       const label: Record<string, Record<string, string>> = {
         theme: { '': '◐', light: '☀', dark: '☾' },
         width: { '': '⇔', wide: '⇔ 宽', narrow: '⇔ 窄' },
         size: { '': 'A', lg: 'A+', xl: 'A++', sm: 'A−' },
+        weight: Object.fromEntries(
+          ['200', '300', '400', '500', '600', '700', '800', '900'].map((w) => [w, w]),
+        ),
       };
 
-      const attr = (act: string) => (act === 'theme' ? 'theme' : act === 'width' ? 'width' : 'size');
+      const attr = (act: string) => act;
 
       document.querySelectorAll<HTMLButtonElement>('.ctl button').forEach((btn) => {
         const act = btn.dataset.act ?? '';

@@ -5,6 +5,7 @@
  *   <Figure src="/figs/a.png" alt="说明" caption="图注文字" />
  *   <Figure src="/figs/a.png" alt="说明" caption="图注" side />   ← 浮到右侧留白
  *   <Figure src="/figs/a.png" alt="说明" rotate={90} width="12em" />  ← 竖图横用、指定流式宽度
+ *   <Figure src="/figs/a.png" alt="说明" caption="图注" float="right" width="42%" />  ← 正文绕排
  *
  * 取值和校验都在 <Img> 里；这里只管 figure/figcaption 和 side 浮动。
  * 段内图片用 <Img inline />，不要用这个（<figure> 不能进 <p>）。
@@ -20,6 +21,8 @@ interface Props {
   caption?: string;
   /** true = 宽屏时浮到右侧留白，与 <Note> 共用同一条边栏 */
   side?: boolean;
+  /** 正文绕排：'left' / 'right'，段落文字从另一侧绕过去；窄屏时仍会占满一行 */
+  float?: 'left' | 'right';
   /** 顺时针旋转，只接受 0 / 90 / 180 / 270 */
   rotate?: 0 | 90 | 180 | 270;
   /** 排版宽度（CSS 长度）；缺省用图片固有宽度 */
@@ -28,10 +31,20 @@ interface Props {
   height?: string;
 }
 
-const { src, alt = '', caption, side = false, rotate = 0, width, height } = Astro.props;
+const { src, alt = '', caption, side = false, float, rotate = 0, width, height } = Astro.props;
+const isFloat = float === 'left' || float === 'right';
 ---
 
-<figure class:list={[{ 'fig-side': side }]}>
-  <Img src={src} alt={alt} rotate={rotate} width={width} height={height} />
+<figure
+  class:list={[{ 'fig-side': side }, isFloat && ['fig-float', `fig-float-${float}`]]}
+  style={isFloat && width ? `--fig-w:${width}` : undefined}
+>
+  <Img
+    src={src}
+    alt={alt}
+    rotate={rotate}
+    width={isFloat ? undefined : width}
+    height={isFloat ? undefined : height}
+  />
   {caption && <figcaption>{caption}</figcaption>}
 </figure>

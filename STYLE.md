@@ -37,6 +37,12 @@ html { font-size: 16px; }                          /* 手机 */
 | 正文 | `.prose`（`font-size: 1rem`） |
 | 方块标题/条目 | `.blk-head` / `.blk-list a` |
 
+### 字重（正文粗细，八个档位）
+
+页头控件的 `weight` 按钮在 `<html data-weight="200…900">` 上循环，CSS 把它映射成 `--fw-body`，`body` 的 `font-weight` 用它。
+每个数字就是一个 Noto Serif SC 字面，八个字面分别在 `Base.astro` 里 `@fontsource/noto-serif-sc/200.css` … `900.css` 导入。
+Times New Roman 只有 400/700 两份，所以西文在中间档会贴到 400 或 700。
+
 ### 颜色
 
 深色在 `:root:not([data-theme="light"])` 和 `:root[data-theme="dark"]` **两处**（系统偏好 / 手动切换），改的时候两处都要改。
