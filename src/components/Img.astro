@@ -1,0 +1,75 @@
+---
+/**
+ * 图片基元：负责路径校验、90° 倍数旋转、流式尺寸控制。
+ * 块级和段内共用同一个组件，由 inline 决定。
+ *
+ *   <Img src="/figs/a.png" alt="说明" width="18em" />
+ *   <Img src="/figs/a.png" alt="说明" rotate={90} width="12em" />
+ *   <Img src="/figs/icon.png" alt="" inline />              ← 段落内，默认 1.2em 高
+ *
+ * 尺寸是流式的：width/height 直接决定排版占据的盒子，文字会让位；
+ * 旋转也会把盒子的宽高按比例对调，不是单纯转一下导致溢出。
+ *
+ * 图注、浮动由 Figure 负责；这里不管。
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { readImageSize } from '../lib/image-size';
+
+interface Props {
+  /** public/ 下的路径，如 /figs/a.png */
+  src: string;
+  /** 无障碍描述；纯装饰可留空 */
+  alt?: string;
+  /** 为真时作为段落内图片：inline-block，默认高 1.2em */
+  inline?: boolean;
+  /** 顺时针旋转，只接受 0 / 90 / 180 / 270 */
+  rotate?: 0 | 90 | 180 | 270;
+  /** 排版宽度（CSS 长度，如 12em、60%）；缺省用图片固有宽度，且不超过栏宽 */
+  width?: string;
+  /** 排版高度（CSS 长度，如 1.2em）；只在没写 width 时生效 */
+  height?: string;
+}
+
+const { src, alt = '', inline = false, rotate = 0, width, height } = Astro.props;
+
+if (![0, 90, 180, 270].includes(rotate)) {
+  throw new Error(`<Img rotate="${rotate}">：只支持 0 / 90 / 180 / 270 度`);
+}
+
+const file = path.join(process.cwd(), 'public', src.replace(/^\//, ''));
+if (!fs.existsSync(file)) {
+  throw new Error(`<Img src="${src}"> 找不到图片：public${src}`);
+}
+
+const { w, h } = readImageSize(file);
+const quarter = rotate === 90 || rotate === 270;
+
+// 显示时的宽高比：90°/270° 旋转之后宽高互换
+const aspect = quarter ? h / w : w / h;
+// 未旋转时的宽高比，90° 旋转要给旋转前的图片定尺寸
+const natural = w / h;
+
+// 盒子的排版宽度。优先级：width > height（按比例换算）> inline 默认 1.2em > 固有宽
+let boxWidth: string;
+if (width) boxWidth = width;
+else if (height) boxWidth = `calc(${height} * ${aspect.toFixed(6)})`;
+else if (inline) boxWidth = `calc(1.2em * ${aspect.toFixed(6)})`;
+else boxWidth = `min(${quarter ? h : w}px, 100%)`;
+
+const style = `--img-w:${boxWidth};--img-ar:${aspect.toFixed(6)};--img-rot:${rotate}deg;--img-r:${natural.toFixed(6)}`;
+---
+
+<span
+  class:list={['img-box', { 'img-inline': inline, 'img-quarter': quarter }]}
+  style={style}
+>
+  <img
+    src={src}
+    alt={alt}
+    width={quarter ? h : w}
+    height={quarter ? w : h}
+    loading={inline ? 'eager' : 'lazy'}
+    decoding="async"
+  />
+</span>

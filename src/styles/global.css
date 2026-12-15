@@ -559,6 +559,55 @@ main { padding: 2.2rem 0 5rem; }
   line-height: 1.5;
 }
 
+/* ---------- 图片组件（Img / Figure） ---------- */
+
+/* 盒子定宽、比例由 --img-ar 给，旋转 90° 时比例已经是对调过的。
+   宽高都是流式尺寸，文字会围着它让位。 */
+.prose .img-box {
+  position: relative;
+  display: block;
+  width: var(--img-w);
+  max-width: 100%;
+  aspect-ratio: var(--img-ar);
+  margin: 1.6rem 0;
+  container-type: inline-size;
+}
+
+.prose figure .img-box { margin: 0 0 0.4rem; }
+
+/* 段内图片：行内盒子，默认 1.2em 高 */
+.prose .img-box.img-inline {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 0.15em;
+  max-width: none;
+}
+
+.prose .img-box > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  transform: rotate(var(--img-rot, 0deg));
+  transform-origin: center;
+}
+
+/* 90°/270°：旋转前的图片尺寸要把盒子的宽高对调。
+   cqw 是盒子的宽度，--img-r 是原图宽/高，于是
+     旋转前宽 = 盒子高 = 盒子宽 × 原图宽高比
+     旋转前高 = 盒子宽
+   转 90° 之后正好铺满盒子。 */
+.prose .img-box.img-quarter > img {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--img-r) * 100cqw);
+  height: 100cqw;
+  transform: translate(-50%, -50%) rotate(var(--img-rot, 0deg));
+}
+
 /* 留白里的图：与 .sidenote 共用右侧那条边栏 */
 @media (min-width: 1240px) {
   .prose figure.fig-side {
