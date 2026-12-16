@@ -211,7 +211,7 @@ $$
 $$
 \int_{\Omega_+} L_o(\omega_o) (\omega_o \cdot \mathbf N) \mathrm d \omega_o = \int_{\Omega_+} \rho L_i(\omega_i) (\omega_i \cdot \mathbf N) \mathrm d \omega_i
 $$
-在这个语境下 $L_o(\omega_o)$ 处处相等，将其提出。剩下的微分式就是一个**非常有意思的单位圆面积的计算公式**，我们一般定义为 $\pi := \int_{\Omega_+} (\omega \cdot \mathbf N) \mathrm d \omega$。
+在这个语境下 $L_o(\omega_o)$ 处处相等，将其提出。剩下的积分式就是一个**非常有意思的单位圆面积的计算公式**，我们一般定义为 $\pi := \int_{\Omega_+} (\omega \cdot \mathbf N) \mathrm d \omega$。
 <br/>
 剩下的关于导体的参数全部体现在 $D,F,G$ 三个函数之中。
 
@@ -222,15 +222,20 @@ $$
 如果你是一个较真的人并且真的去翻看了论文，你就会发现他并没有这样说。但这并非完全又来自笔者的无良杜撰，因为这条假设藏在了它给出的法线分布函数里面。
 
 $$
-D_{Beckman}(\alpha) = {1 \over \pi m^2 \mathrm {cos^4} \alpha} exp[-({\mathrm tan \alpha \over m})^2]
+D_{Beckman}(\alpha) = {1 \over \pi \sigma^2 \mathrm {cos^4} \alpha} exp[-({\mathrm tan \alpha \over \sigma})^2]
 $$
 
 这就令人寻味了，我们之前所提及的 $D$ 项是一个关于正半球上的向量 $\mathbf h$ 的概率分布。这样说的话，再怎么样自变量起码得有**两个自由度**，或者说直接是一个球坐标 $(\theta, \phi)$。而论文所提及的Beckman函数直接把方位角 $\phi$ 抛诸人后，只描述关于极角 $\alpha$ 的分布，那么它隐含的条件就是**各向同性**。
 <br/>
 这确实是一个使人失望的假设，它忽略了现实世界中非常多精彩的细节。但它至少给出了一个相对不错的解决方案。
 <br/>
-这个公式是基于我们之前所提及的 $t(\mathbf x)$ 上构建的高斯高度分布推导出来的，若还要把这个给展开来讲的话这篇博客就没完没了了。旧时武馆传道习武都不见得把所有的“真东西”一次性倾囊相授，我这边也不打算一篇文章给BRDF完完全全的讲透。
-
+这个公式是基于我们之前所提及的 $t(\mathbf x)$ 上构建的高斯高度分布推导出来的，其中的参量 $\sigma$ 就是表示的这个高斯高度场的 **均方根斜率**。若还要把这个给展开来讲的话这篇博客就没完没了了。旧时武馆传道习武都不见得把所有的“真东西”一次性倾囊相授，我这边也不打算一篇文章给BRDF完完全全的讲透。
+<br/>
+对于当时及其之后很长一段时间的CPU或是显卡来讲，计算指数函数和三角函数的开销相比于计算多项式要大上不少。为优化计算效率，又有人提出了一个更加简单的GGX分布
+$$
+D(\alpha)_{GGX} = {m^2 \over \pi [1+(m^2-1)\alpha^2]^2}
+$$
+函数参量 $m$ 就相当于我们在建模软件中所看到的材质参数**粗糙度**。
 ### F项
 
 这一项是最简单的，因为早已有人发现了**菲涅尔公式**。我们只需要将其简单的简化即可。菲涅尔原式写作这样
@@ -259,6 +264,7 @@ g = \sqrt{n^2 - \mathrm{sin^2}\theta_1} = \sqrt{n^2 + c^2 - 1}
 $$
 代回原式就有
 $$
+\tag{90.4.14}
 R_s = {(g-c)^2 \over (g+c)^2}, R_p = {(n^2c-g)^2 \over (n^2c+g)^2} \Longrightarrow F = {1 \over 2} {(g-c)^2 \over (g+c)^2}[1 + {(c(g+c) - 1)^2 \over (c(g-c) + 1)^2}]
 $$
 也就是说 $F$ 是由折射率 $n$ 和入射角 $\theta$ 决定，而折射率又和光的波长有关。这和我们在上面讨论的 $F(\theta, \lambda)$ 一致。
@@ -271,7 +277,26 @@ $$
 $$
 F(0,\lambda) = ({n(\lambda) - 1 \over n(\lambda) + 1})^2 \Longrightarrow n(\lambda) = {1 + \sqrt{F(0,\lambda)} \over 1 - \sqrt{F(0,\lambda)}}
 $$
-这将告诉我们**只要我们搞定了一个 $F(0,\lambda)$，那我们就搞定了一切 $F(\theta, \lambda)$**
+这将告诉我们**只要我们搞定了一个 $F(0,\lambda)$，那我们就搞定了一切 $F(\theta, \lambda)$**。
+<br/>
+而对于一个RGB三色渲染的渲染器来讲，我们只需要定义好一个三通道的光谱分布 $F_0(\lambda)$ 即可。但一定不要把这个 $F_0$ 当作材质颜色，它只是对于**法向能量反射率**的定义。或者说**颜色**它本来就不应该是**材质**的属性，它是光线和材质相互作用的**结果**。试图用**颜色**定义材质的行为就是在做一个**Blinn-Phong类似**的估计，而Blinn-Phong模型在是上世纪七十年代的产物。作为一个生活在2026年的人，怎么着都要想办法做的比上世纪的人好得多。
+<br/>
+将 $F_0$ 回代入式 $(90.4.14)$ 略显复杂，到后来就有一个叫Christophe Schlick的人在论文*An Inexpensive BRDF Model for Physically-based Rendering*给出了一个经验公式
+$$
+F(\theta) = F_0 + (1-F_0)(1-\mathrm {cos} \theta)^5
+$$
+*Physically-based Rendering*那不就是一帮人每天念叨的PBR渲染管线嘛。从这篇博客看下来，其实那些个所谓**复杂**的概念也不过如此，没什么了不起的。作者只是认为，为学日益为道日损。探索者们所发现的世界都是复杂的，而后来者的任务就是将其化做一个简单明了的认知论。
+
 ### G项
+
+我对于这篇博客的定位是一篇**简短精悍**的见闻录，我实在是没有办法无穷展开了。对于G项的研究足以单独的写一篇论文，这还仅仅是**对于G项的直接研究**，围绕着光线在表面上的多次弹射以及折射足以去展开另一个体量和BRDF相近的数学建模。我这里就直接采用Cook-Torrance自己给出的一个足够简单也足够简陋的公式
+
+$$
+G(\omega_i) = \mathrm {min}(1, {2(\mathbf N \cdot \mathbf H)(\mathbf N \cdot \omega_o) \over \omega_o \cdot \mathbf H}, {2(\mathbf N \cdot \mathbf H)(\mathbf N \cdot \omega_i) \over \omega_o \cdot \mathbf H})
+$$
+
+这个公式已经**不优美**到需要在外面包一层 $\mathrm {min}(1, \dots)$ 来防止光线在经过一轮遮蔽之后能量反而增加。
+
+## 增补
 
 
