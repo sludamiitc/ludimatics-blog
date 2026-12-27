@@ -22,7 +22,17 @@
         },
         {
           "id": "sudden-idea",
-          "title": "偶发之事",
+          "title": "突发之想",
+          "max_preview_count": 0
+        },
+        {
+          "id": "satire",
+          "title": "嬉笑怒骂，血泪惊魂",
+          "max_preview_count": 0
+        },
+        {
+          "id": "the-fucking-good-stuff",
+          "title": "惊为天人",
           "max_preview_count": 0
         }
       ]
